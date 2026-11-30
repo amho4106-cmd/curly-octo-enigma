@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<title>رادار محدوده — نسخه ۲</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#131e30;--line:#26364d;--muted:#9aabc1;--text:#eef5ff;--accent:#43d9bd;--warn:#f3c76b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 10%,#1b2b43,var(--bg) 58%);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--text);min-height:100vh;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom)}
+main{max-width:620px;margin:0 auto;padding:20px 0 32px}.head{display:flex;align-items:center;gap:12px}.logo{width:45px;height:45px;border:1px solid #2c806f;border-radius:14px;display:grid;place-items:center;color:var(--accent);font-size:25px;background:#102d32}h1{font-size:20px;margin:0 0 4px}.sub{color:var(--muted);font-size:12px}.panel{background:linear-gradient(145deg,#172438,#101a2a);border:1px solid var(--line);border-radius:18px;padding:14px;margin-top:14px}.row{display:flex;align-items:center;justify-content:space-between;gap:8px}.status{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px}.dot{width:8px;height:8px;border-radius:50%;background:#68798e}.dot.on{background:var(--accent);box-shadow:0 0 10px var(--accent)}#map{height:310px;border-radius:14px;overflow:hidden;border:1px solid #30445e;margin-top:12px;background:#0d1726}.leaflet-container{background:#142237}.leaflet-control-attribution{font-size:9px!important}button{border:0;border-radius:12px;padding:12px 14px;font-size:14px;font-weight:650;background:var(--accent);color:#08221e;margin-top:10px;cursor:pointer}button.secondary{background:#26364d;color:var(--text)}button:disabled{opacity:.5}.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.actions button{width:100%}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.metric{background:#0d1726;border:1px solid #24344a;border-radius:12px;padding:10px}.metric small{display:block;color:var(--muted);font-size:10px;margin-bottom:5px}.metric strong{font-size:13px;direction:ltr;display:block;text-align:right;overflow-wrap:anywhere}.field{width:100%;padding:12px;border-radius:11px;border:1px solid #34465e;background:#0c1726;color:var(--text);font-size:14px;margin-top:8px}label{font-size:13px;font-weight:650}.hint{font-size:11px;line-height:1.8;color:var(--muted);margin:9px 1px 0}.notice{border-right:3px solid var(--warn);padding:9px 11px;background:#30281766;border-radius:9px;color:#ead8ae;font-size:11px;line-height:1.8;margin-top:12px}.searchbtn{display:block;text-align:center;text-decoration:none;padding:12px;border-radius:11px;background:#26364d;color:var(--text);margin-top:8px;font-size:13px}.foot{color:#71839b;font-size:10px;text-align:center;margin-top:16px}
+</style>
+</head>
+<body>
+<main>
+ <div class="head"><div class="logo">⌖</div><div><h1>رادار محدوده</h1><div class="sub">نسخه ۲ · نقشهٔ زنده و جست‌وجوی محتوای عمومی</div></div></div>
+ <section class="panel">
+  <div class="row"><div class="status"><span id="dot" class="dot"></span><span id="state">موقعیت دریافت نشده</span></div><strong style="font-size:12px;color:var(--accent)">شعاع ۱ کیلومتر</strong></div>
+  <div id="map" role="application" aria-label="نقشه و محدوده یک کیلومتری"></div>
+  <div class="actions">
+   <button id="start">شروع / به‌روزرسانی GPS</button>
+   <button id="stop" class="secondary" disabled>توقف GPS</button>
+  </div>
+  <div class="grid">
+   <div class="metric"><small>عرض جغرافیایی</small><strong id="lat">—</strong></div>
+   <div class="metric"><small>طول جغرافیایی</small><strong id="lon">—</strong></div>
+   <div class="metric"><small>دقت GPS</small><strong id="acc">—</strong></div>
+   <div class="metric"><small>آخرین دریافت</small><strong id="time">—</strong></div>
+  </div>
+  <p class="hint">با اجازهٔ موقعیت‌یابی، نقشه مرکز را روی گوشی قرار می‌دهد و دایرهٔ یک‌کیلومتری را نشان می‌دهد. برای دیدن نقشه و دریافت GPS، اینترنت و نشانی HTTPS لازم است.</p>
+ </section>
+ <section class="panel">
+  <label for="place">جست‌وجوی محتوای عمومی مرتبط با یک مکان</label>
+  <input id="place" class="field" placeholder="مثلاً نام محله، میدان یا مکان عمومی نزدیک">
+  <div class="actions">
+   <button id="google">جست‌وجو در وب</button>
+   <button id="insta" class="secondary">محتوای عمومی اینستاگرام</button>
+  </div>
+  <p class="hint">جست‌وجو با نام مکانی که خودت وارد می‌کنی انجام می‌شود. نتایج ممکن است قدیمی یا مربوط به اطراف گسترده‌تر باشند؛ حضور فعلی هیچ فردی را اثبات نمی‌کنند.</p>
+  <a id="maplink" class="searchbtn" href="https://www.openstreetmap.org/" target="_blank" rel="noopener">باز کردن نقشه در OpenStreetMap</a>
+  <div class="notice">این ابزار افراد ناشناس، حساب‌های خصوصی، وضعیت آنلاین یا هویت صاحب دستگاه را کشف نمی‌کند. فقط موقعیت خود گوشی را نمایش می‌دهد و جست‌وجوی محتوای عمومی را به موتور جست‌وجو می‌سپارد.</div>
+ </section>
+ <div class="foot">نقشه © OpenStreetMap contributors · کتابخانهٔ نقشه Leaflet · دادهٔ موقعیت در همین مرورگر نمایش داده می‌شود.</div>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let watchId=null, map=null, marker=null, circle=null, last=null;
+function status(msg,on){$('state').textContent=msg;$('dot').className=on?'dot on':'dot';}
+function initMap(){
+ if(!window.L){$('map').innerHTML='<div style="padding:18px;color:#f3c76b;font-size:13px">کتابخانهٔ نقشه بارگذاری نشد. اتصال اینترنت را بررسی و صفحه را دوباره باز کن.</div>';return;}
+ map=L.map('map').setView([51.505,-0.09],13);
+ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+}
+function got(p){
+ const c=p.coords, lat=c.latitude, lon=c.longitude;last={lat,lon};
+ $('lat').textContent=lat.toFixed(6);$('lon').textContent=lon.toFixed(6);
+ $('acc').textContent=Math.round(c.accuracy)+' متر';
+ $('time').textContent=new Date(p.timestamp).toLocaleTimeString('fa-IR');
+ status('موقعیت دریافت شد؛ مرکز دایره روی گوشی است',true);
+ if(map&&window.L){
+  if(!marker)marker=L.marker([lat,lon]).addTo(map).bindPopup('موقعیت این آیفون');
+  else marker.setLatLng([lat,lon]);
+  if(!circle)circle=L.circle([lat,lon],{radius:1000,color:'#43d9bd',weight:2,fillColor:'#43d9bd',fillOpacity:.10}).addTo(map);
+  else circle.setLatLng([lat,lon]);
+  map.setView([lat,lon],15);
+  $('maplink').href=`https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=15/${lat}/${lon}`;
+ }
+}
+function gpsError(e){const m={1:'مجوز موقعیت رد شد؛ دسترسی Location را برای Safari فعال کن.',2:'موقعیت فعلاً در دسترس نیست.',3:'دریافت موقعیت بیش از حد طول کشید.'};status(m[e.code]||'خطا در دریافت موقعیت',false);$('start').disabled=false;$('stop').disabled=true;}
+$('start').onclick=()=>{
+ if(!navigator.geolocation){status('مرورگر از موقعیت‌یابی پشتیبانی نمی‌کند.',false);return;}
+ if(watchId!==null)navigator.geolocation.clearWatch(watchId);
+ status('در انتظار اجازه و دریافت موقعیت…',false);
+ watchId=navigator.geolocation.watchPosition(got,gpsError,{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
+ $('start').disabled=true;$('stop').disabled=false;
+};
+$('stop').onclick=()=>{if(watchId!==null)navigator.geolocation.clearWatch(watchId);watchId=null;$('start').disabled=false;$('stop').disabled=true;status('به‌روزرسانی GPS متوقف شد',false);};
+function query(){return $('place').value.trim();}
+$('google').onclick=()=>{const q=query();if(!q){$('place').focus();return;}window.open('https://www.google.com/search?q='+encodeURIComponent('site:instagram.com OR site:tiktok.com OR site:facebook.com '+q),'_blank','noopener');};
+$('insta').onclick=()=>{const q=query();if(!q){$('place').focus();return;}window.open('https://www.google.com/search?q='+encodeURIComponent('site:instagram.com '+q),'_blank','noopener');};
+initMap();
+</script>
+</body></html>
