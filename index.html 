@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<title>رادار عمومی اطراف من</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#151f30;--line:#29364a;--txt:#eef4ff;--muted:#9eacc2;--accent:#58d6c5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:760px;margin:auto;padding:16px 14px 34px}.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 14px}
+h1{font-size:22px;margin:0}.sub{color:var(--muted);font-size:13px;margin-top:6px}
+.pill{border:1px solid #315b60;color:var(--accent);border-radius:99px;padding:7px 10px;font-size:12px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:14px;margin:12px 0}
+#map{height:300px;border-radius:13px;overflow:hidden;background:#202b3b}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}.stat{background:#0e1726;border-radius:12px;padding:10px}.stat small{display:block;color:var(--muted);margin-bottom:5px}.stat b{font-size:14px;direction:ltr;display:block;text-align:right}
+label{display:block;font-size:13px;color:var(--muted);margin:0 0 8px}
+input,select{width:100%;padding:13px;border-radius:11px;border:1px solid var(--line);background:#0d1726;color:var(--txt);font-size:15px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+button{border:0;border-radius:11px;padding:13px 10px;background:var(--accent);color:#06201d;font-weight:700;font-size:14px}
+button.secondary{background:#26364b;color:var(--txt);border:1px solid #3a4b63}
+button:disabled{opacity:.5}
+.note{font-size:12px;color:var(--muted);line-height:1.8}
+.status{font-size:13px;color:var(--accent);margin-top:9px;min-height:20px}
+h2{font-size:16px;margin:0 0 12px}
+.links{display:grid;gap:8px}.links a{display:block;padding:12px;border:1px solid var(--line);border-radius:11px;color:#a9e9e1;text-decoration:none}
+footer{color:var(--muted);font-size:11px;text-align:center;margin:18px 0}
+@media(max-width:390px){.actions{grid-template-columns:1fr}.top{align-items:flex-start}}
+</style>
+</head>
+<body>
+<main>
+ <div class="top"><div><h1>رادار عمومی اطراف من</h1><div class="sub">موقعیت زنده · محدوده یک کیلومتر · جست‌وجوی محتوای عمومی</div></div><span class="pill">نسخه آزمایشی ۲</span></div>
+ <section class="panel">
+  <div id="map"></div>
+  <div class="stats">
+   <div class="stat"><small>مختصات فعلی</small><b id="coords">در انتظار GPS</b></div>
+   <div class="stat"><small>دقت GPS</small><b id="accuracy">—</b></div>
+   <div class="stat"><small>شعاع جست‌وجو</small><b>۱۰۰۰ متر</b></div>
+   <div class="stat"><small>آخرین به‌روزرسانی</small><b id="updated">—</b></div>
+  </div>
+  <div class="actions">
+   <button id="start">شروع / به‌روزرسانی موقعیت</button>
+   <button class="secondary" id="pause">توقف GPS</button>
+  </div>
+  <div class="status" id="status">برای نمایش موقعیت، دسترسی مکان را در Safari مجاز کن.</div>
+ </section>
+ <section class="panel">
+  <h2>جست‌وجوی ردپاهای عمومی</h2>
+  <label for="term">عبارت یا موضوع موردنظر</label>
+  <input id="term" placeholder="مثلاً کافه، رویداد، عکاسی، فروشگاه..." autocomplete="off">
+  <div class="actions">
+   <button id="web">جست‌وجوی وب در اطراف من</button>
+   <button class="secondary" id="insta">صفحات عمومی اینستاگرام</button>
+   <button class="secondary" id="tiktok">محتوای عمومی تیک‌تاک</button>
+   <button class="secondary" id="facebook">صفحات عمومی فیسبوک</button>
+  </div>
+  <p class="note">جست‌وجو با مختصات فعلی و عبارت انتخابی در موتور جست‌وجو انجام می‌شود. موتورهای جست‌وجو شعاع دقیق یک کیلومتر را تضمین نمی‌کنند و ممکن است نتایج قدیمی یا خارج از محدوده نشان دهند.</p>
+ </section>
+ <section class="panel">
+  <h2>جست‌وجوی مکانی دقیق‌تر</h2>
+  <div class="links">
+   <a id="osm" href="https://www.openstreetmap.org/" target="_blank" rel="noopener">باز کردن نقشه در OpenStreetMap</a>
+   <a id="nearby" href="https://www.google.com/maps" target="_blank" rel="noopener">دیدن مکان‌های اطراف در Google Maps</a>
+  </div>
+ </section>
+ <section class="panel">
+  <h2>محدودیت‌ها</h2>
+  <p class="note">این ابزار فقط موقعیت خود گوشی و محتوای عمومیِ قابل جست‌وجو را نشان می‌دهد. حساب‌های خصوصی، فهرست افراد ناشناس، وضعیت آنلاین افراد یا هویت صاحب دستگاه‌های اطراف قابل استخراج نیست. نمایش یک پست نیز حضور زنده صاحب آن در محل را ثابت نمی‌کند.</p>
+ </section>
+ <footer>برای کارکرد نقشه و جست‌وجو به اینترنت نیاز است. موقعیت فقط در همین صفحه استفاده می‌شود.</footer>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let map=null, marker=null, circle=null, watchId=null, current=null;
+function setStatus(t){$('status').textContent=t}
+function updateMap(lat,lon,acc){
+ current={lat,lon};
+ $('coords').textContent=lat.toFixed(5)+', '+lon.toFixed(5);
+ $('accuracy').textContent='± '+Math.round(acc)+' متر';
+ $('updated').textContent=new Date().toLocaleTimeString('fa-IR');
+ if(!map){
+  map=L.map('map').setView([lat,lon],16);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+  marker=L.marker([lat,lon]).addTo(map).bindPopup('موقعیت فعلی این گوشی').openPopup();
+  circle=L.circle([lat,lon],{radius:1000,color:'#58d6c5',fillColor:'#58d6c5',fillOpacity:.10,weight:2}).addTo(map);
+ }else{
+  marker.setLatLng([lat,lon]);circle.setLatLng([lat,lon]);map.setView([lat,lon],16);
+ }
+ const osm=`https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=16/${lat}/${lon}`;
+ const gmaps=`https://www.google.com/maps/search/?api=1&query=${lat},${lon}`;
+ $('osm').href=osm;$('nearby').href=gmaps;
+}
+function onPosition(p){updateMap(p.coords.latitude,p.coords.longitude,p.coords.accuracy);setStatus('موقعیت دریافت شد؛ با حرکت گوشی به‌روزرسانی می‌شود.')}
+function onError(e){setStatus('خطای مکان‌یابی: '+({1:'اجازه مکان داده نشده است.',2:'موقعیت فعلاً در دسترس نیست.',3:'زمان دریافت موقعیت تمام شد.'}[e.code]||e.message))}
+function start(){
+ if(!navigator.geolocation){setStatus('این مرورگر از GPS وب پشتیبانی نمی‌کند.');return}
+ if(watchId!==null)navigator.geolocation.clearWatch(watchId);
+ setStatus('در حال دریافت موقعیت…');
+ watchId=navigator.geolocation.watchPosition(onPosition,onError,{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
+}
+$('start').addEventListener('click',start);
+$('pause').addEventListener('click',()=>{if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null}setStatus('به‌روزرسانی خودکار GPS متوقف شد.')});
+function search(site){
+ if(!current){setStatus('ابتدا موقعیت GPS را دریافت کن.');return}
+ const term=$('term').value.trim();
+ if(!term){$('term').focus();setStatus('اول موضوع جست‌وجو را وارد کن.');return}
+ const {lat,lon}=current;
+ const geo=`"${lat.toFixed(4)}, ${lon.toFixed(4)}" OR "${lat.toFixed(3)} ${lon.toFixed(3)}"`;
+ let q=`${term} near "${lat}, ${lon}" within 1 km`;
+ if(site==='instagram')q=`site:instagram.com ${term} ${geo} OR near "${lat}, ${lon}"`;
+ if(site==='tiktok')q=`site:tiktok.com ${term} ${geo} OR near "${lat}, ${lon}"`;
+ if(site==='facebook')q=`site:facebook.com ${term} ${geo} OR near "${lat}, ${lon}"`;
+ if(site==='web')q=`${term} near "${lat}, ${lon}" 1 km`;
+ window.open('https://www.google.com/search?q='+encodeURIComponent(q),'_blank','noopener');
+}
+$('web').onclick=()=>search('web');$('insta').onclick=()=>search('instagram');$('tiktok').onclick=()=>search('tiktok');$('facebook').onclick=()=>search('facebook');
+$('term').addEventListener('keydown',e=>{if(e.key==='Enter')search('web')});
+start();
+</script>
+</body>
+</html>
